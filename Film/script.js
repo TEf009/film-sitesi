@@ -134,7 +134,7 @@ async function openMovie(id) {
     const params = new URLSearchParams({
       path: `/movie/${id}`,
       language: "tr-TR",
-      append_to_response: "videos,credits",
+      append_to_response: "videos,credits,watch/providers",
       include_video_language: "tr,en,null",
     });
     const res = await fetch(`${API}?${params}`);
@@ -144,6 +144,43 @@ async function openMovie(id) {
     modalBody.innerHTML = '<p class="message">Detaylar yüklenemedi.</p>';
     console.error(err);
   }
+}
+
+// "Nereden izlenir?" satırı (Abonelik, Kirala, Satın al...)
+function providerRow(label, list) {
+  if (!list || list.length === 0) return "";
+  const items = list
+    .map(
+      (p) => `
+      <div class="prov">
+        ${p.logo_path ? `<img class="prov-logo" src="${IMG}?path=${p.logo_path}" alt="" loading="lazy">` : ""}
+        <span>${esc(p.provider_name)}</span>
+      </div>`
+    )
+    .join("");
+  return `<div class="prov-row"><span class="label">${label}</span><div class="prov-list">${items}</div></div>`;
+}
+
+function watchSection(m) {
+  const tr =
+    m["watch/providers"] &&
+    m["watch/providers"].results &&
+    m["watch/providers"].results.TR;
+
+  const rows = tr
+    ? providerRow("Abonelik", tr.flatrate) +
+      providerRow("Ücretsiz", tr.free) +
+      providerRow("Reklamlı", tr.ads) +
+      providerRow("Kirala", tr.rent) +
+      providerRow("Satın al", tr.buy)
+    : "";
+
+  return `
+    <div class="watch">
+      <h3>Nereden izlenir? (Türkiye)</h3>
+      ${rows || '<p class="none">Türkiye için şu an izleme seçeneği bulunamadı.</p>'}
+      <p class="credit">Yayın bilgileri JustWatch tarafından sağlanmaktadır.</p>
+    </div>`;
 }
 
 function renderModal(m) {
@@ -170,6 +207,7 @@ function renderModal(m) {
         ${cast ? `<p><span class="label">Oyuncular:</span> ${cast}</p>` : ""}
       </div>
     </div>
+    ${watchSection(m)}
     ${trailer ? `
       <div class="trailer">
         <iframe src="https://www.youtube-nocookie.com/embed/${esc(trailer.key)}"
