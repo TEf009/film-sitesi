@@ -15,23 +15,31 @@
   </header>
 
   <main>
-    <nav id="tabs">
-      <button class="tab active" data-cat="popular">Popüler</button>
-      <button class="tab" data-cat="top_rated">En Yüksek Puanlı</button>
-      <button class="tab" data-cat="now_playing">Vizyondakiler</button>
-      <button class="tab" data-cat="upcoming">Yakında</button>
-    </nav>
+    <div id="types">
+      <button class="type-btn active" data-type="movie">🎬 Filmler</button>
+      <button class="type-btn" data-type="tv">📺 Diziler</button>
+    </div>
+
+    <nav id="tabs"></nav>
 
     <h2 id="title">Popüler Filmler</h2>
     <div id="movies" class="grid"></div>
     <button id="more" class="more" hidden>Daha fazla yükle</button>
   </main>
+
+  <footer>
+    <img src="tmdb-logo.svg" alt="TMDB" class="tmdb-logo" onerror="this.style.display='none'">
+    <p>Bu ürün TMDB API'sini kullanır ancak TMDB tarafından onaylanmamış veya sertifikalandırılmamıştır.</p>
+    <p>Yayın platformu bilgileri JustWatch tarafından sağlanmaktadır.</p>
+  </footer>
+
   <div id="modal" class="modal" hidden>
     <div class="modal-box">
       <button id="modal-close" class="modal-close" aria-label="Kapat">✕</button>
       <div id="modal-body"></div>
     </div>
   </div>
+
   <script src="script.js"></script>
 </body>
 </html>
