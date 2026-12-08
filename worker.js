@@ -1,4 +1,4 @@
-const ALLOWED = /^\/(movie\/(popular|top_rated|now_playing|upcoming|\d+)(\/(videos|credits))?|search\/movie)$/;
+const ALLOWED = /^\/(movie\/(popular|top_rated|now_playing|upcoming|\d+)|tv\/(popular|top_rated|on_the_air|airing_today|\d+)|search\/(movie|tv))$/;
 
 export default {
   async fetch(request, env) {
