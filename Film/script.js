@@ -1,5 +1,5 @@
-const API = "/.netlify/functions/tmdb";
-const IMG = "/.netlify/functions/img";
+const API = "/api/tmdb";
+const IMG = "/api/img";
 
 const moviesEl = document.getElementById("movies");
 const searchEl = document.getElementById("search");
