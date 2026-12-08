@@ -6,6 +6,8 @@ const searchEl = document.getElementById("search");
 const titleEl = document.getElementById("title");
 const tabsEl = document.getElementById("tabs");
 const moreBtn = document.getElementById("more");
+const modalEl = document.getElementById("modal");
+const modalBody = document.getElementById("modal-body");
 
 const TITLES = {
   popular: "Popüler Filmler",
@@ -19,6 +21,7 @@ let searchQuery = "";
 let page = 1;
 let totalPages = 1;
 
+// ---- Film listesi ----
 function buildUrl() {
   const params = new URLSearchParams({ language: "tr-TR", page });
   if (searchQuery) {
@@ -75,11 +78,12 @@ function showMovies(movies, append) {
       </div>
     `;
     card.querySelector("h3").textContent = movie.title;
+    card.addEventListener("click", () => openMovie(movie.id));
     moviesEl.appendChild(card);
   });
 }
 
-// Kategori sekmeleri
+// ---- Kategori sekmeleri ----
 tabsEl.addEventListener("click", (e) => {
   const btn = e.target.closest(".tab");
   if (!btn) return;
@@ -95,7 +99,7 @@ tabsEl.addEventListener("click", (e) => {
   loadMovies();
 });
 
-// Arama (yazmayı bıraktıktan 500 ms sonra)
+// ---- Arama (yazmayı bıraktıktan 500 ms sonra) ----
 let timer;
 searchEl.addEventListener("input", () => {
   clearTimeout(timer);
@@ -109,10 +113,84 @@ searchEl.addEventListener("input", () => {
   }, 500);
 });
 
-// Daha fazla yükle
+// ---- Daha fazla yükle ----
 moreBtn.addEventListener("click", () => {
   page++;
   loadMovies(true);
 });
 
+// ---- Film detay penceresi ----
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  }[c]));
+}
+
+async function openMovie(id) {
+  modalEl.hidden = false;
+  document.body.style.overflow = "hidden";
+  modalBody.innerHTML = '<p class="message">Yükleniyor...</p>';
+  try {
+    const params = new URLSearchParams({
+      path: `/movie/${id}`,
+      language: "tr-TR",
+      append_to_response: "videos,credits",
+      include_video_language: "tr,en,null",
+    });
+    const res = await fetch(`${API}?${params}`);
+    const m = await res.json();
+    renderModal(m);
+  } catch (err) {
+    modalBody.innerHTML = '<p class="message">Detaylar yüklenemedi.</p>';
+    console.error(err);
+  }
+}
+
+function renderModal(m) {
+  const videos = (m.videos && m.videos.results) || [];
+  const trailer =
+    videos.find((v) => v.site === "YouTube" && v.type === "Trailer") ||
+    videos.find((v) => v.site === "YouTube");
+  const cast = ((m.credits && m.credits.cast) || [])
+    .slice(0, 8).map((c) => esc(c.name)).join(", ");
+  const genres = (m.genres || []).map((g) => esc(g.name)).join(" • ");
+  const year = m.release_date ? m.release_date.slice(0, 4) : "";
+  const runtime = m.runtime ? `${m.runtime} dk` : "";
+  const rating = m.vote_average ? m.vote_average.toFixed(1) : "-";
+  const meta = [year, runtime, `⭐ ${rating}`].filter(Boolean).join(" · ");
+
+  modalBody.innerHTML = `
+    <div class="modal-top">
+      ${m.poster_path ? `<img class="modal-poster" src="${IMG}?path=${m.poster_path}">` : ""}
+      <div class="modal-info">
+        <h2>${esc(m.title)}</h2>
+        <div class="modal-meta">${meta}</div>
+        ${genres ? `<p>${genres}</p>` : ""}
+        <p>${esc(m.overview) || "Türkçe özet bulunamadı."}</p>
+        ${cast ? `<p><span class="label">Oyuncular:</span> ${cast}</p>` : ""}
+      </div>
+    </div>
+    ${trailer ? `
+      <div class="trailer">
+        <iframe src="https://www.youtube-nocookie.com/embed/${esc(trailer.key)}"
+          allowfullscreen loading="lazy"></iframe>
+      </div>` : ""}
+  `;
+}
+
+function closeModal() {
+  modalEl.hidden = true;
+  modalBody.innerHTML = "";
+  document.body.style.overflow = "";
+}
+
+document.getElementById("modal-close").addEventListener("click", closeModal);
+modalEl.addEventListener("click", (e) => {
+  if (e.target === modalEl) closeModal();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeModal();
+});
+
+// ---- Başlangıç ----
 loadMovies();
