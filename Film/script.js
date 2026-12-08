@@ -1,5 +1,5 @@
-const API = "/.netlify/function/tmdb";
-const IMG = "/.netlify/function/img";
+const API = "/.netlify/functions/tmdb";
+const IMG = "/.netlify/functions/img";
 
 const moviesEl = document.getElementById("movies");
 const searchEl = document.getElementById("search");
@@ -61,7 +61,7 @@ function showMovies(movies, append) {
 
     let posterHtml;
     if (movie.poster_path) {
-    posterHtml = `<img src="${IMG}?path=${movie.poster_path}" loading="lazy">`;
+      posterHtml = `<img src="${IMG}?path=${movie.poster_path}" loading="lazy">`;
     } else {
       posterHtml = `<div class="no-poster">Afiş yok</div>`;
     }
@@ -74,7 +74,6 @@ function showMovies(movies, append) {
         <span class="year">${year}</span>
       </div>
     `;
-    // Film adını güvenli şekilde yaz (özel karakterler bozmasın)
     card.querySelector("h3").textContent = movie.title;
     moviesEl.appendChild(card);
   });
