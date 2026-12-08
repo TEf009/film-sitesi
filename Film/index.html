@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Film Sitesi</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <h1 class="logo">🎬 Film<span>Sitesi</span></h1>
+      <input type="search" id="search" placeholder="Film ara...">
+    </div>
+  </header>
+
+  <main>
+    <nav id="tabs">
+      <button class="tab active" data-cat="popular">Popüler</button>
+      <button class="tab" data-cat="top_rated">En Yüksek Puanlı</button>
+      <button class="tab" data-cat="now_playing">Vizyondakiler</button>
+      <button class="tab" data-cat="upcoming">Yakında</button>
+    </nav>
+
+    <h2 id="title">Popüler Filmler</h2>
+    <div id="movies" class="grid"></div>
+    <button id="more" class="more" hidden>Daha fazla yükle</button>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
