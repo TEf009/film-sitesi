@@ -146,16 +146,36 @@ async function openMovie(id) {
   }
 }
 
+// Platforma göre arama linki (filmin doğrudan sayfası değil, o platformda arama)
+function providerUrl(name, title) {
+  const q = encodeURIComponent(title);
+  const n = String(name).toLowerCase();
+  if (n.includes("netflix")) return `https://www.netflix.com/search?q=${q}`;
+  if (n.includes("prime video") || n.includes("amazon"))
+    return `https://www.primevideo.com/search/?phrase=${q}`;
+  if (n.includes("apple tv")) return `https://tv.apple.com/tr/search?term=${q}`;
+  if (n.includes("youtube")) return `https://www.youtube.com/results?search_query=${q}`;
+  if (n.includes("google play"))
+    return `https://play.google.com/store/search?q=${q}&c=movies`;
+  // Bilinmeyen platformlar için JustWatch araması
+  return justWatchUrl(title);
+}
+
+function justWatchUrl(title) {
+  return `https://www.justwatch.com/tr/arama?q=${encodeURIComponent(title)}`;
+}
+
 // "Nereden izlenir?" satırı (Abonelik, Kirala, Satın al...)
-function providerRow(label, list) {
+function providerRow(label, list, title) {
   if (!list || list.length === 0) return "";
   const items = list
     .map(
       (p) => `
-      <div class="prov">
+      <a class="prov" href="${esc(providerUrl(p.provider_name, title))}"
+         target="_blank" rel="noopener noreferrer" title="${esc(p.provider_name)} üzerinde ara">
         ${p.logo_path ? `<img class="prov-logo" src="${IMG}?path=${p.logo_path}" alt="" loading="lazy">` : ""}
         <span>${esc(p.provider_name)}</span>
-      </div>`
+      </a>`
     )
     .join("");
   return `<div class="prov-row"><span class="label">${label}</span><div class="prov-list">${items}</div></div>`;
@@ -168,17 +188,19 @@ function watchSection(m) {
     m["watch/providers"].results.TR;
 
   const rows = tr
-    ? providerRow("Abonelik", tr.flatrate) +
-      providerRow("Ücretsiz", tr.free) +
-      providerRow("Reklamlı", tr.ads) +
-      providerRow("Kirala", tr.rent) +
-      providerRow("Satın al", tr.buy)
+    ? providerRow("Abonelik", tr.flatrate, m.title) +
+      providerRow("Ücretsiz", tr.free, m.title) +
+      providerRow("Reklamlı", tr.ads, m.title) +
+      providerRow("Kirala", tr.rent, m.title) +
+      providerRow("Satın al", tr.buy, m.title)
     : "";
 
   return `
     <div class="watch">
       <h3>Nereden izlenir? (Türkiye)</h3>
       ${rows || '<p class="none">Türkiye için şu an izleme seçeneği bulunamadı.</p>'}
+      <a class="watch-link" href="${esc(justWatchUrl(m.title))}"
+         target="_blank" rel="noopener noreferrer">JustWatch'ta ara →</a>
       <p class="credit">Yayın bilgileri JustWatch tarafından sağlanmaktadır.</p>
     </div>`;
 }
