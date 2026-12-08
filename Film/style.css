@@ -193,3 +193,31 @@ h2 { font-size: 22px; margin-bottom: 18px; }
   background: #000;
 }
 .trailer iframe { width: 100%; height: 100%; border: 0; }
+.watch {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--surface-2);
+}
+.watch h3 { font-size: 16px; margin-bottom: 12px; }
+.prov-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.prov-row .label { width: 90px; color: var(--muted); font-size: 14px; padding-top: 10px; }
+.prov-list { display: flex; gap: 12px; flex-wrap: wrap; flex: 1; }
+.prov {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 64px;
+  font-size: 11px;
+  text-align: center;
+  color: var(--muted);
+}
+.prov-logo { width: 48px; height: 48px; border-radius: 10px; object-fit: cover; }
+.watch .none { color: var(--muted); font-size: 14px; }
+.watch .credit { margin-top: 8px; color: var(--muted); font-size: 12px; }
